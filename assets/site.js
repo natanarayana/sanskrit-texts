@@ -6,6 +6,10 @@
   function applySize(i){i=Math.max(0,Math.min(steps.length-1,i));root.style.setProperty('--fs',steps[i]+'rem');set('ag-size',i);return i}
   var si=parseInt(get('ag-size','2'),10);applySize(isNaN(si)?2:si);
   function press(btn,on){if(btn)btn.setAttribute('aria-pressed',on?'true':'false')}
+  var enBtn=document.getElementById('t-en');
+  function applyEn(){var on=get('ag-en','on')!=='off';root.dataset.en=on?'on':'off';press(enBtn,on)}
+  applyEn();
+  if(enBtn)enBtn.addEventListener('click',function(){set('ag-en',get('ag-en','on')==='off'?'on':'off');applyEn()});
   var chBtn=document.getElementById('t-chaya'),thBtn=document.getElementById('t-theme');
   function applyChaya(){var on=get('ag-chaya','on')!=='off';root.dataset.chaya=on?'on':'off';press(chBtn,on)}
   applyChaya();

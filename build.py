@@ -53,6 +53,7 @@ def page(title, body, rel='', desc=SITE_DESC, cur=None):
 <div class="bar"><button class="menu-btn" id="menu" aria-label="Chapters" aria-expanded="false">☰ Chapters</button>
 <a class="brand" href="index.html">{E(D['title'])}<small>{E(D['title_latin'])}</small></a><span class="spacer"></span>
 <div class="tools" role="group" aria-label="Reading options">
+<button id="t-en" aria-pressed="true" title="Show or hide the English translation">English</button>
 <button id="t-chaya" aria-pressed="true" title="Show or hide the Sanskrit versions (chāyā)">Chāyā</button>
 <button id="t-down" aria-label="Smaller text">A−</button><button id="t-up" aria-label="Larger text">A+</button>
 <button id="t-theme" aria-pressed="false" title="Dark mode">Dark</button></div></div>
@@ -72,19 +73,45 @@ def pager(i, top=False):
          else '<a class="next" href="index.html"><small>End · Contents →</small><b>मुखपृष्ठम्</b></a>')
     return f'<nav class="pager{" top" if top else ""}" aria-label="Chapter navigation">{p}{n}</nav>'
 
+
+def md(t):
+    t=t.strip()
+    t=re.sub(r'^\[Prakrit\.\]\s*','',t)
+    t=E(t)
+    t=re.sub(r'\*\*(.+?)\*\*',r'<strong>\1</strong>',t)
+    t=re.sub(r'(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)',r'<em>\1</em>',t)
+    t=t.replace('[uncertain]','<span class="unc" title="Reading or sense uncertain">uncertain</span>')
+    return t
+def note(n):
+    n=n.strip()
+    m=re.match(r'^\[(Note|uncertain):\s*(.*)\]$',n,flags=re.S)
+    if m: return ('Note' if m.group(1)=='Note' else 'Uncertain')+': '+m.group(2)
+    return n.strip('[]')
+def tr_html(b):
+    if not b.get('tr'): return ''
+    out=[]
+    for t in b['tr']:
+        for p in t['en']:
+            stage=bool(re.match(r'^(\*?\[.*\]\*?|[^*]{0,90}:)$',p.strip())) and len(p)<140
+            cls='en stage' if stage else 'en'
+            if re.match(r'^\[[^\]]*\]$',p.strip()): p=p.strip()[1:-1]
+            out.append(f'<p class="{cls}">{md(p)}</p>')
+        for n in t['notes']: out.append(f'<p class="en note">{E(note(n))}</p>')
+    return f'<div class="tr{" tr-dir" if b["type"]=="dir" else ""}" lang="en">'+''.join(out)+'</div>'
+
 def blocks(ch):
     out=[]
     for b in ch['blocks']:
-        if b['type']=='dir': out.append(f'<p class="dir">{rich(b["text"])}</p>')
+        if b['type']=='dir': out.append(f'<p class="dir">{rich(b["text"])}</p>'+tr_html(b))
         elif b['type']=='prose':
             cls='prose only-chaya' if only_chaya(b['text']) else 'prose'
-            out.append(f'<p class="{cls}">{rich(b["text"])}</p>')
+            out.append(f'<p class="{cls}">{rich(b["text"])}</p>'+tr_html(b))
         else:
             m=re.search(r'॥\s*([०-९]+)\s*॥\s*$', b['lines'][-1])
             vid=f' id="v{m.group(1)}"' if m else ''
             link=f'<a class="vlink" href="#v{m.group(1)}" aria-label="Link to verse {m.group(1)}">¶</a>' if m else ''
             lines=''.join(f'<p>{rich(l)}{link if k==len(b["lines"])-1 else ""}</p>' for k,l in enumerate(b['lines']))
-            out.append(f'<div class="verse"{vid}>{lines}</div>')
+            out.append(f'<div class="verse"{vid}>{lines}</div>'+tr_html(b))
     return '\n'.join(out)
 
 # ---- chapter pages
@@ -114,6 +141,7 @@ home=f'''<div class="home-wrap" id="main"><section class="hero">{mandala()}
 <section aria-label="Chapters"><div class="cards">{cards}</div></section>
 <section class="about"><h2>About this edition</h2>
 <p>This is a reading edition of the Sanskrit play <i>Āgamaḍambara</i>, set from a transcription of the printed critical edition. Prakrit speeches are followed by their Sanskrit versions (<i>chāyā</i>), shown in italics within parentheses. Use the <b>Chāyā</b> button above to hide or show them.</p>
+<p>An English translation follows each passage, set in a lighter roman type under the Sanskrit; the <b>English</b> button hides or shows it. Prakrit speeches are translated from their Sanskrit versions, not directly from the Prakrit. Technical and sectarian terms are kept in transliteration (for example <i>āgama</i>, <i>śramaṇa</i>, <i>snātaka</i>, <i>kṣapaṇaka</i>). Readings that could not be established with confidence are flagged <span class="unc">uncertain</span>, mostly where the print itself is corrupt or fragmentary.</p>
 <div class="sample" lang="sa">प्राकृतपङ्क्तिः ।  <i class="chaya">(संस्कृतच्छाया ।)</i></div>
 <p>The editorial signs of the transcription (⟨ ⟩, † †, and gaps shown as - - -) are kept as they stand. The footnoted variant readings are left out of this reading edition.</p>
 <p class="small">The transcription was read from a scan and checked against a second independent reading. A few doubtful readings remain, and the text should be compared with the printed edition before it is cited. Keyboard: ← and → move between chapters.</p></section></div>'''
