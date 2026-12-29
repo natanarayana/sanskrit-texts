@@ -65,5 +65,31 @@ T=[{"id":"agamadambara","t":"आगमडम्बरः","r":"Āgamaḍambara",
 s=M.index('पात्रपरिचयः');e=next(i for i,l in enumerate(M) if re.fullmatch(r'\S*ऽङ्कः',l))
 pc[0][1]=''.join(f'<p>{E(l)}</p>' for l in M[s+1:e] if l and l!='॥ श्रीः ॥')
 del pc[1:len(pc)-6]
+# Tude Smriti
+ts=[];B=[];foot=False
+def add(h): ts[-1][1]+=h
+def done():
+    if not B: return
+    s=[x.strip() for x in B]
+    if foot: add(''.join(f'<p class="en">{E(x)}</p>' for x in s))
+    elif len(B[0])-len(B[0].lstrip())>=15 and len(s)==1 and '॥' not in s[0]: add(f'<p class="dir">{E(s[0])}</p>')
+    elif s[0].startswith('इति'): add(''.join(f'<p class="dir">{E(x)}</p>' for x in s))
+    else: add('<div class="verse">'+''.join(f'<p>{E(x)}</p>' for x in s)+'</div>')
+    B.clear()
+body,ed=(ROOT/'data/tude-smriti.txt').read_text(encoding='utf-8').split('सम्पादकीय टिप्पणी')
+ts.append(['प्रथमोऽध्यायः',''])
+for l in body.split('\n'):
+    s=l.strip()
+    if not s or s[0] in '─═-':
+        done(); foot=False
+    elif s=='पादटिप्पणी:': done(); foot=True
+    elif s=='अथ दिनचर्य्या': done(); ts.append(['द्वितीयोऽध्यायः','<p class="dir">'+s+'</p>'])
+    elif s.startswith('भक्ष्याऽभक्ष्य'): done(); ts.append(['तृतीयोऽध्यायः','<p class="dir">'+s+'</p>'])
+    elif len(l)-len(l.lstrip())>=15 and '॥' not in s: done(); B.append(l); done()
+    else: B.append(l)
+done()
+ts.append(['सम्पादकीय टिप्पणी',''.join(f'<p>{E(x.strip())}</p>' for x in ed.split('\n')[1:] if x.strip() and x.strip()[0]!='═')])
+T.append({"id":"tude-smriti","cat":"4/0","t":"“टुडे” स्मृतिः","r":"Today Smṛti","a":"Kaviraj Jagannath Jha Shastri","x":"Satirical verse in three chapters","p":"","c":ts})
+for t in T: t.setdefault('cat','3')
 (ROOT/'data/library.js').write_text('const T='+json.dumps(T,ensure_ascii=False)+';\n',encoding='utf-8')
 print('built',len(T),'texts')
