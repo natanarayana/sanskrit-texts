@@ -109,6 +109,14 @@ for l in (ROOT/'data/asvalayana-srauta-sutra.txt').read_text(encoding='utf-8').s
     ch[-1][1].append(f'<p>{E(x)} <span class="dir">{dn(ref)}</span></p>');ch[-1][2].append(ref.rsplit('.',1)[0])
 tabs=[[f'{i+1}. {k[0].upper()+k[1:]} ({r[0]}'+(f'–{r[-1]}' if r[-1]!=r[0] else '')+')',''.join(v)] for i,(k,v,r) in enumerate(ch)]
 T.append({"id":"asvalayana-srauta-sutra","cat":"0","t":"आश्वलायनश्रौतसूत्रम् (ऋग्वेदः)","r":"Āśvalāyana Śrauta Sūtra (Ṛgveda)","a":"Āśvalāyana","x":f"{len(tabs)} chapters, arranged by topic","p":"","c":tabs})
+# Sankhayana Srauta Sutra: chapters are adhyayas, sub-headings are khandas
+ch={};last=None
+for l in (ROOT/'data/sankhayana-srauta-sutra.txt').read_text(encoding='utf-8').splitlines():
+    if not l or l.startswith('#'): continue
+    ref,x=l.split('\t');a,k=ref.split('.')[:2]
+    if (a,k)!=last: ch.setdefault(a,[]).append(f'<h3 class="topic">खण्डः {dn(k)}</h3>');last=(a,k)
+    ch[a].append(f'<p>{E(x)} <span class="dir">{dn(ref)}</span></p>')
+T.append({"id":"sankhayana-srauta-sutra","cat":"0","t":"शाङ्खायनश्रौतसूत्रम् (ऋग्वेदः)","r":"Śāṅkhāyana Śrauta Sūtra (Ṛgveda)","a":"Śāṅkhāyana","x":f"{len(ch)} adhyāyas","p":"","c":[['अध्यायः '+dn(a),''.join(v)] for a,v in ch.items()]})
 for t in T: t.setdefault('cat','3')
 (ROOT/'data/library.js').write_text('const T='+json.dumps(T,ensure_ascii=False)+';\n',encoding='utf-8')
 print('built',len(T),'texts')
