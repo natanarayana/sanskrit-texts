@@ -6,6 +6,6 @@ A library of Sanskrit texts. Static site, hosted on GitHub Pages.
 - `prologue.html`, `act-*.html`: redirects that keep old links working
 
 Script conversion and non-Devanagari search use the Aksharamukha web API.
-To add a text, add its parsing and entry in `build.py`, its credit in `assets/app.js`, and rebuild.
+To add a text, add its parsing and entry in `build.py`, its credit and table details (`META`) in `assets/app.js`, and rebuild.
 
 © 2026 naṭanārāyaṇa
