@@ -90,6 +90,25 @@ for l in body.split('\n'):
 done()
 ts.append(['सम्पादकीय टिप्पणी',''.join(f'<p>{E(x.strip())}</p>' for x in ed.split('\n')[1:] if x.strip() and x.strip()[0]!='═')])
 T.append({"id":"tude-smriti","cat":"4/0","t":"“टुडे” स्मृतिः","r":"Today Smṛti","a":"Kaviraj Jagannath Jha Shastri","x":"Satirical verse in three chapters","p":"","c":ts})
+# Asvalayana Srauta Sutra: one sutra per line, "adhyaya.khanda.sutra<TAB>text"
+dn=lambda s:s.translate(str.maketrans('0123456789','०१२३४५६७८९'))
+ch=[];path=[];old=[]
+for l in (ROOT/'data/asvalayana-srauta-sutra.txt').read_text(encoding='utf-8').splitlines():
+    if not l or l.startswith('#'): continue
+    if l.startswith('@'):
+        path=l[1:].split(': ')
+        cut=2 if path[0]=='soma' else 1
+        key=' › '.join(path[:cut]);sub=path[cut:]
+        if not ch or ch[-1][0]!=key: ch.append([key,[],[]]);old=[]
+        same=0
+        while same<min(len(sub),len(old)) and sub[same]==old[same]: same+=1
+        for d in range(same,len(sub)):
+            ch[-1][1].append(f'<h{d+3} class="topic">{E(sub[d][0].upper()+sub[d][1:])}</h{d+3}>')
+        old=sub;continue
+    ref,x=l.split('\t')
+    ch[-1][1].append(f'<p>{E(x)} <span class="dir">{dn(ref)}</span></p>');ch[-1][2].append(ref.rsplit('.',1)[0])
+tabs=[[f'{i+1}. {k[0].upper()+k[1:]} ({r[0]}'+(f'–{r[-1]}' if r[-1]!=r[0] else '')+')',''.join(v)] for i,(k,v,r) in enumerate(ch)]
+T.append({"id":"asvalayana-srauta-sutra","cat":"0","t":"आश्वलायनश्रौतसूत्रम् (ऋग्वेदः)","r":"Āśvalāyana Śrauta Sūtra (Ṛgveda)","a":"Āśvalāyana","x":f"{len(tabs)} chapters, arranged by topic","p":"","c":tabs})
 for t in T: t.setdefault('cat','3')
 (ROOT/'data/library.js').write_text('const T='+json.dumps(T,ensure_ascii=False)+';\n',encoding='utf-8')
 print('built',len(T),'texts')

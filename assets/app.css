@@ -17,3 +17,4 @@ input,select{font:inherit;font-size:1rem;background:var(--bg);color:var(--ink);b
 footer{margin-top:3rem;border-top:3px double var(--red);text-align:center;color:var(--mute);font-size:.9rem;padding-top:.8rem}
 
 .copy a{margin-left:.3rem}body{overflow-wrap:anywhere}input,select{min-width:0}.tools label,.tools select{max-width:100%}td:last-child{white-space:normal}
+h3.topic,h4.topic,h5.topic{font-weight:400;margin:1.4rem 0 0;color:var(--red)}h3.topic{font-size:1.05rem}h4.topic,h5.topic{font-size:1rem;padding-left:.8rem;border-left:2px solid var(--saf)}h5.topic{margin-left:1rem}nav{max-height:11rem;overflow:auto}
