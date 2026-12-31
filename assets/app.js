@@ -48,7 +48,7 @@ if(F.sort)r.sort((x,y)=>x[F.sort].localeCompare(y[F.sort]));
 count.textContent=`${r.length} of ${T.length}`;
 list.innerHTML=r.length?`<table><tr><th>Work</th><th>Author</th><th class="hide">Type</th><th class="hide">Extent</th></tr>${r.map(t=>`<tr><td>${L('read:'+T.indexOf(t)+':0',t.t)}<small>${t.r}</small></td><td>${t.a}</td><td class="hide">${meta(t)[0]||'—'}</td><td class="hide">${meta(t)[2]}</td></tr>`).join('')}</table>`:`<p>${F.cat!==''&&!T.some(t=>catOf(t)==F.cat)?'Coming soon':'No work matches these filters.'}</p>`}
 function side(v){const on=x=>x?' aria-current="page"':'',lib=v=='home'||v=='cat';
-document.getElementById('nav').innerHTML=`<li><a data-go="home"${on(lib&&F.cat==='')}>All works</a><small>${T.length}</small></li>`+C.map((c,k)=>`<li><a data-go="cat:${k}"${on(lib&&F.cat===String(k))}>${c[0]}</a><small>${c[1]}${SUB[k]?' › '+SUB[k].join(', '):''} · ${T.filter(t=>catOf(t)==k).length}</small></li>`).join('')+`<li><a data-go="cred"${on(v=='cred')}>Credits</a></li>`}
+document.getElementById('nav').innerHTML=`<li><a data-go="home"${on(lib&&F.cat==='')}>All works</a></li>`+C.map((c,k)=>`<li><a data-go="cat:${k}"${on(lib&&F.cat===String(k))}>${c[0]}</a><small>${c[1]}</small></li>`).join('')+`<li><a data-go="cred"${on(v=='cred')}>Credits</a></li>`}
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 let dim=(store('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dim':'light'))=='dim';
 function theme(){document.documentElement.dataset.theme=dim?'dim':'light';th.textContent=dim?'Light mode':'Dark mode'}
