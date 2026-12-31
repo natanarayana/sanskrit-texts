@@ -117,6 +117,20 @@ for l in (ROOT/'data/sankhayana-srauta-sutra.txt').read_text(encoding='utf-8').s
     if (a,k)!=last: ch.setdefault(a,[]).append(f'<h3 class="topic">खण्डः {dn(k)}</h3>');last=(a,k)
     ch[a].append(f'<p>{E(x)} <span class="dir">{dn(ref)}</span></p>')
 T.append({"id":"sankhayana-srauta-sutra","cat":"0","t":"शाङ्खायनश्रौतसूत्रम् (ऋग्वेदः)","r":"Śāṅkhāyana Śrauta Sūtra (Ṛgveda)","a":"Śāṅkhāyana","x":f"{len(ch)} adhyāyas","p":"","c":[['अध्यायः '+dn(a),''.join(v)] for a,v in ch.items()]})
+GRHYA=[('sankhayana-grhya-sutra', 'शाङ्खायनगृह्यसूत्रम् (ऋग्वेदः)', 'Śāṅkhāyana Gṛhya Sūtra (Ṛgveda, Bāṣkala śākhā)', 'Śāṅkhāyana', '6 adhyāyas'), ('jaiminiya-grhya-sutra', 'जैमिनीयगृह्यसूत्रम् (सामवेदः)', 'Jaiminīya Gṛhya Sūtra (Sāmaveda, Jaiminīya śākhā)', 'Jaimini', '2 adhyāyas'), ('kauthuma-grhya-sutra', 'कौथुमगृह्यसूत्रम् (सामवेदः)', 'Kauthuma Gṛhya Sūtra (Sāmaveda, Kauthuma śākhā)', 'Unattributed', '21 khaṇḍas'), ('manava-grhya-sutra', 'मानवगृह्यसूत्रम् (कृष्णयजुर्वेदः)', 'Mānava Gṛhya Sūtra (Kṛṣṇa Yajurveda, Maitrāyaṇīya śākhā)', 'Mānava', '2 puruṣas'), ('varaha-grhya-sutra', 'वाराहगृह्यसूत्रम् (कृष्णयजुर्वेदः)', 'Vārāha Gṛhya Sūtra (Kṛṣṇa Yajurveda, Maitrāyaṇīya śākhā)', 'Varāha', '17 khaṇḍas'), ('kausika-sutra', 'कौशिकसूत्रम् (अथर्ववेदः)', 'Kauśika Sūtra (Atharvaveda, Śaunaka śākhā)', 'Kauśika', '14 adhyāyas')]
+# Grhya sutras: data/<id>.txt, "@" chapter, "~" sub-heading, otherwise passage (text, TAB, reference)
+def brackets(x): return re.sub(r'(\[[^\[\]]*[A-Za-z0-9][^\[\]]*\])',r'<i class="pk">\1</i>',E(x))
+for id,t,r,a,x in GRHYA:
+    ch=[]
+    for l in (ROOT/f'data/{id}.txt').read_text(encoding='utf-8').splitlines():
+        if not l or l.startswith('#'): continue
+        if l[0]=='@': ch.append([l[1:],''])
+        elif l[0]=='~': ch[-1][1]+=f'<h3 class="topic">{E(l[1:])}</h3>'
+        elif l[0]=='!': ch[-1][1]+=f'<p class="dir">{brackets(l[2:])}</p>'
+        else:
+            p,_,ref=l.partition('\t')
+            ch[-1][1]+=f'<p>{brackets(p)}'+(f' <span class="dir">{ref}</span>' if ref else '')+'</p>'
+    T.append({"id":id,"cat":"1","t":t,"r":r,"a":a,"x":x,"p":"सन्दर्भः" if id=='kausika-sutra' else "","c":ch})
 for t in T: t.setdefault('cat','3')
 (ROOT/'data/library.js').write_text('const T='+json.dumps(T,ensure_ascii=False)+';\n',encoding='utf-8')
 print('built',len(T),'texts')
